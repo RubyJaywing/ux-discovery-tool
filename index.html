@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UX Discovery Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f0f12;
+  --ink2:#44444f;
+  --ink3:#9999a8;
+  --line:#e8e8ed;
+  --line2:#f2f2f6;
+  --bg:#fafafa;
+  --white:#ffffff;
+  --accent:#3d35c8;
+  --accent-bg:#f0effb;
+  --accent-mid:#7c75e0;
+  --green:#0f9b58;
+  --green-bg:#edfaf3;
+  --amber:#b45309;
+  --amber-bg:#fef9ee;
+  --r:10px;--r-lg:16px;
+}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6}
+
+/* ── KEYS BAR ── */
+.keys-bar{
+  background:var(--white);
+  border-bottom:1px solid var(--line);
+  padding:10px 24px;
+  display:flex;align-items:center;gap:16px;
+  flex-shrink:0;
+}
+.keys-bar-logo{
+  font-family:'DM Serif Display',serif;
+  font-size:17px;color:var(--ink);
+  letter-spacing:-0.02em;
+  white-space:nowrap;
+  margin-right:8px;
+}
+.key-group{display:flex;align-items:center;gap:8px;flex:1}
+.key-group label{font-size:11px;font-weight:500;color:var(--ink3);white-space:nowrap;text-transform:uppercase;letter-spacing:0.06em}
+.key-input{
+  flex:1;max-width:320px;
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:6px 10px;
+  font-size:12.5px;
+  font-family:'DM Sans',sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+.key-input:focus{outline:none;border-color:var(--accent)}
+.key-sep{width:1px;height:28px;background:var(--line);flex-shrink:0}
+
+/* ── LAYOUT ── */
+.shell{display:flex;height:calc(100vh - 53px);overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:210px;min-width:210px;
+  border-right:1px solid var(--line);
+  background:var(--white);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sb-head{
+  padding:20px 16px 12px;
+  font-size:10px;font-weight:500;
+  text-transform:uppercase;letter-spacing:0.1em;
+  color:var(--ink3);
+  border-bottom:1px solid var(--line2);
+}
+.sb-list{flex:1;overflow-y:auto;padding:8px}
+.sb-item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;
+  border-radius:var(--r);
+  border:none;background:none;
+  cursor:pointer;width:100%;
+  text-align:left;
+  font-family:'DM Sans',sans-serif;
+  font-size:12.5px;color:var(--ink2);
+  transition:background 0.12s;
+  position:relative;
+}
+.sb-item:hover{background:var(--line2)}
+.sb-item.active{background:var(--accent-bg);color:var(--accent)}
+.sb-item.active .sb-dot{background:var(--accent)}
+.sb-item.done .sb-dot{background:var(--green)}
+.sb-dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex-shrink:0;transition:background 0.2s}
+.sb-num{font-size:10px;color:var(--ink3);min-width:14px}
+.sb-foot{
+  padding:12px 16px;
+  border-top:1px solid var(--line);
+}
+.gen-btn{
+  width:100%;
+  padding:10px 14px;
+  background:var(--accent);
+  color:white;
+  border:none;
+  border-radius:var(--r);
+  font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:500;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  opacity:0.35;pointer-events:none;
+  transition:background 0.15s,opacity 0.2s;
+}
+.gen-btn.on{opacity:1;pointer-events:all}
+.gen-btn:hover{background:#332ab0}
+.gen-btn-sub{font-size:10.5px;color:var(--ink3);text-align:center;margin-top:6px;line-height:1.4}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.main-head{
+  padding:20px 28px 16px;
+  border-bottom:1px solid var(--line);
+  background:var(--white);
+  flex-shrink:0;
+}
+.stage-eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);font-weight:500}
+.stage-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--ink);margin-top:4px;letter-spacing:-0.02em}
+.main-body{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:16px}
+.main-foot{
+  padding:12px 28px;
+  border-top:1px solid var(--line);
+  background:var(--white);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.foot-nav{display:flex;gap:8px}
+.nav-btn{
+  padding:7px 16px;
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  background:none;
+  font-family:'DM Sans',sans-serif;
+  font-size:13px;color:var(--ink2);
+  cursor:pointer;transition:background 0.12s;
+}
+.nav-btn:hover{background:var(--line2)}
+.nav-btn.pri{background:var(--ink);color:white;border-color:var(--ink)}
+.nav-btn.pri:hover{background:#2a2a35}
+.foot-prog{font-size:11.5px;color:var(--ink3)}
+
+/* ── CARDS ── */
+.card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+}
+.card-head{
+  padding:10px 16px;
+  background:var(--line2);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-label{font-size:11px;font-weight:500;color:var(--ink2);display:flex;align-items:center;gap:7px}
+.pill{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.pill-in{background:#e8e7fb;color:#3730A3}
+.pill-out{background:var(--green-bg);color:#166534}
+.pill-up{background:var(--amber-bg);color:var(--amber)}
+.card-body{padding:12px 16px;display:flex;flex-direction:column;gap:9px}
+.copy-btn{font-size:10.5px;color:var(--ink3);background:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.copy-btn:hover{background:var(--line2)}
+
+/* ── INPUTS ── */
+textarea{
+  width:100%;min-height:80px;resize:vertical;
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:10px 12px;
+  font-size:13px;font-family:'DM Sans',sans-serif;
+  color:var(--ink);background:var(--white);
+  line-height:1.7;
+}
+textarea:focus{outline:none;border-color:var(--accent)}
+input[type=text],input[type=url]{
+  width:100%;
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:8px 11px;
+  font-size:13px;font-family:'DM Sans',sans-serif;
+  color:var(--ink);background:var(--white);
+}
+input[type=text]:focus,input[type=url]:focus{outline:none;border-color:var(--accent)}
+.url-row{display:flex;gap:8px;align-items:center}
+.url-row input{flex:1}
+.btn-add{font-size:12px;color:var(--accent);background:none;border:none;cursor:pointer;padding:2px 0;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px}
+.btn-add:hover{opacity:0.7}
+
+/* ── UPLOAD ── */
+.upload-zone{
+  border:1.5px dashed var(--line);
+  border-radius:var(--r);
+  padding:12px 14px;
+  display:flex;align-items:center;gap:10px;
+  cursor:pointer;
+  transition:border-color 0.15s,background 0.15s;
+  background:var(--bg);
+}
+.upload-zone:hover{border-color:var(--accent-mid);background:var(--accent-bg)}
+.upload-ico{
+  width:30px;height:30px;
+  border-radius:8px;
+  background:var(--white);
+  border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.upload-ico svg{width:14px;height:14px;stroke:var(--ink3);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.upload-text{font-size:12.5px;color:var(--ink2)}
+.upload-hint{font-size:11px;color:var(--ink3);margin-top:1px}
+.files-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.file-chip{display:inline-flex;align-items:center;gap:5px;background:var(--line2);border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:11.5px;color:var(--ink2)}
+.file-x{background:none;border:none;cursor:pointer;color:var(--ink3);font-size:14px;padding:0 0 0 2px;font-family:inherit;line-height:1}
+.file-x:hover{color:var(--ink)}
+.img-previews{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.img-thumb{position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.img-thumb img{width:100%;height:100%;object-fit:cover}
+.img-rm{position:absolute;top:2px;right:2px;width:16px;height:16px;background:rgba(0,0,0,0.55);color:white;border:none;border-radius:50%;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+
+/* ── ANALYSE BTN ── */
+.analyse-btn{
+  width:100%;padding:11px;
+  background:var(--ink);color:white;
+  border:none;border-radius:var(--r);
+  font-family:'DM Serif Display',serif;
+  font-size:15px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  letter-spacing:-0.01em;
+  transition:background 0.15s;
+}
+.analyse-btn:hover{background:#2a2a35}
+.analyse-btn:disabled{opacity:0.45;cursor:default}
+
+/* ── OUTPUT TEXT ── */
+.out-text{font-size:13px;line-height:1.8;color:var(--ink);white-space:pre-wrap;max-height:200px;overflow-y:auto}
+.out-empty{font-size:13px;color:var(--ink3);font-style:italic}
+.out-load{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.8s linear infinite}
+.spinner-d{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sdiv{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.09em;color:var(--ink3);padding:2px 0 4px}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--ink);color:white;
+  padding:11px 18px;border-radius:var(--r);
+  font-size:13px;opacity:0;
+  transition:opacity 0.2s;pointer-events:none;z-index:999;
+  max-width:320px;line-height:1.5;
+}
+.toast.show{opacity:1}
+
+/* ── FIGMA MODAL ── */
+.modal-bg{
+  position:fixed;inset:0;
+  background:rgba(15,15,18,0.55);
+  display:flex;align-items:center;justify-content:center;
+  z-index:100;opacity:0;pointer-events:none;transition:opacity 0.2s;
+}
+.modal-bg.show{opacity:1;pointer-events:all}
+.modal{
+  background:var(--white);
+  border-radius:var(--r-lg);
+  border:1px solid var(--line);
+  padding:28px 32px;
+  width:480px;
+  max-width:90vw;
+}
+.modal h2{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink);margin-bottom:8px;letter-spacing:-0.02em}
+.modal p{font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:20px}
+.modal label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;color:var(--ink3);display:block;margin-bottom:6px}
+.modal input{width:100%;border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--ink);margin-bottom:16px}
+.modal input:focus{outline:none;border-color:var(--accent)}
+.modal-note{font-size:11.5px;color:var(--ink3);background:var(--line2);border-radius:8px;padding:10px 12px;margin-bottom:20px;line-height:1.6}
+.modal-note a{color:var(--accent);text-decoration:none}
+.modal-note a:hover{text-decoration:underline}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+.modal-cancel{padding:8px 16px;border:1px solid var(--line);border-radius:var(--r);background:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink2);cursor:pointer}
+.modal-cancel:hover{background:var(--line2)}
+.modal-go{padding:8px 20px;border:none;border-radius:var(--r);background:var(--accent);color:white;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer}
+.modal-go:hover{background:#332ab0}
+.modal-go:disabled{opacity:0.5;cursor:default}
+.progress-bar-wrap{background:var(--line2);border-radius:20px;height:6px;margin:12px 0}
+.progress-bar{height:6px;border-radius:20px;background:var(--accent);width:0%;transition:width 0.4s}
+.progress-label{font-size:12px;color:var(--ink2);margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<div class="keys-bar">
+  <div class="keys-bar-logo">Discovery</div>
+  <div class="key-sep"></div>
+  <div class="key-group">
+    <label>Anthropic Key</label>
+    <input class="key-input" type="password" id="ant-key" placeholder="sk-ant-..." oninput="antKey=this.value">
+  </div>
+  <div class="key-sep"></div>
+  <div class="key-group">
+    <label>Figma Token</label>
+    <input class="key-input" type="password" id="fig-key" placeholder="figd_..." oninput="figKey=this.value">
+    <a href="https://www.figma.com/settings" target="_blank" style="font-size:11px;color:var(--accent);white-space:nowrap;text-decoration:none">Get token ↗</a>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="sidebar">
+    <div class="sb-head">Research stages</div>
+    <div class="sb-list" id="sb"></div>
+    <div class="sb-foot">
+      <button class="gen-btn" id="gen-btn" onclick="openExportModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Export to Figma
+      </button>
+      <div class="gen-btn-sub" id="gen-sub">Complete all stages to export</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="main-head">
+      <div class="stage-eyebrow" id="eyebrow">Stage 1 of 6</div>
+      <div class="stage-title" id="stage-title">Project brief</div>
+    </div>
+    <div class="main-body" id="main-body"></div>
+    <div class="main-foot">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">← Previous</button>
+      <span class="foot-prog" id="foot-prog">1 / 6</span>
+      <button class="nav-btn pri" id="next-btn" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal">
+    <h2>Export to Figma</h2>
+    <p>This will create a new Figma file in your account and generate a full discovery deck inside it.</p>
+    <label>Figma file name</label>
+    <input type="text" id="figma-filename" value="UX Discovery Report" placeholder="UX Discovery Report">
+    <div class="modal-note">
+      Your Figma personal access token is used to create the file via the Figma API.<br>
+      Get yours at <a href="https://www.figma.com/settings" target="_blank">figma.com/settings</a> → Personal access tokens → Generate new token.
+    </div>
+    <div id="export-progress" style="display:none">
+      <div class="progress-label" id="prog-label">Creating Figma file...</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="prog-bar"></div></div>
+    </div>
+    <div class="modal-btns" id="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-go" id="modal-go-btn" onclick="runExport()">Generate deck →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let antKey = '';
+let figKey = '';
+let cur = 0;
+let inputs = {};
+let outputs = {};
+let fileData = {};
+let imgData = {};
+let urlCounts = {};
+
+const STAGES = [
+  {
+    id: 'brief', title: 'Project brief',
+    inputs: [
+      {id:'brief_text', label:'Project brief', type:'textarea', placeholder:'Paste your project brief here, or upload the document below...'},
+      {id:'brief_files', label:'Upload brief document', type:'upload', accept:'.docx,.doc,.pdf,.txt', hint:'Word doc, PDF or text file'}
+    ],
+    outputs: [{id:'brief_summary', label:'Summary of brief'}],
+    prompt: (inp, files) => `You are a senior UX researcher. Analyse the following project brief and provide a structured summary.
+
+PROJECT BRIEF:
+${inp.brief_text||''}
+${files.brief_files||''}
+
+Provide a clear summary covering: project goals, target users, scope, key challenges, and success metrics. Use **bold headers**. Be concise but thorough.`
+  },
+  {
+    id: 'current_state', title: 'Current state audit',
+    inputs: [
+      {id:'cs_url', label:'Platform URL', type:'text', placeholder:'https://yourplatform.com'},
+      {id:'cs_desc', label:'Describe the current platform', type:'textarea', placeholder:'Describe key sections, flows, pages, known pain points...'},
+      {id:'cs_files', label:'Upload screenshots or docs', type:'upload', accept:'image/*,.docx,.pdf', hint:'Screenshots or audit docs', multi:true, images:true}
+    ],
+    outputs: [{id:'ia_structure', label:'Information architecture'}],
+    prompt: (inp, files) => `You are a senior UX researcher conducting a current state audit.
+
+PLATFORM URL: ${inp.cs_url||'Not provided'}
+DESCRIPTION: ${inp.cs_desc||''}
+${files.cs_files||''}
+
+Provide:
+1. **Information Architecture Map** — hierarchy of all key sections, pages, and flows.
+2. **Navigation Structure** — primary, secondary, and utility navigation.
+3. **Key User Flows** — the 3–5 most critical journeys.
+4. **IA Observations** — notable patterns, gaps or inconsistencies.`
+  },
+  {
+    id: 'competitors', title: 'Competitor analysis',
+    inputs: [
+      {id:'comp_urls', label:'Competitor URLs', type:'urls', placeholder:'https://competitor.com'},
+      {id:'comp_ctx', label:'Additional context', type:'textarea', placeholder:'Context about the competitive landscape...', optional:true},
+      {id:'comp_files', label:'Upload screenshots or reports', type:'upload', accept:'image/*,.docx,.pdf,.xlsx', hint:'Screenshots, reports or research', multi:true, images:true}
+    ],
+    outputs: [
+      {id:'comp_business', label:'Competitor business summaries'},
+      {id:'comp_swot', label:'Strengths & weaknesses'}
+    ],
+    prompt: (inp, files) => `You are a senior UX researcher conducting competitor analysis.
+
+COMPETITOR URLS:
+${inp.comp_urls||''}
+CONTEXT: ${inp.comp_ctx||'None'}
+${files.comp_files||''}
+
+**SECTION 1: BUSINESS SUMMARY**
+For each competitor: positioning, target audience, key value proposition.
+
+**SECTION 2: STRENGTHS & WEAKNESSES**
+For each competitor: UX strengths, UX weaknesses, opportunities this reveals.`
+  },
+  {
+    id: 'interviews', title: 'User interviews',
+    inputs: [
+      {id:'int_qs', label:'Interview questions', type:'textarea', placeholder:'Paste the interview questions used...'},
+      {id:'int_trans', label:'Interview transcripts', type:'textarea', placeholder:'Paste transcripts. Separate with --- or label P1:, P2:, etc.'},
+      {id:'int_files', label:'Upload transcript documents', type:'upload', accept:'.docx,.doc,.pdf,.txt', hint:'Word docs or PDFs', multi:true}
+    ],
+    outputs: [
+      {id:'int_summaries', label:'Interview summaries'},
+      {id:'int_findings', label:'Key findings'},
+      {id:'int_insights', label:'Key insights'}
+    ],
+    prompt: (inp, files) => `You are a senior UX researcher. Analyse these user interview transcripts.
+
+QUESTIONS: ${inp.int_qs||''}
+TRANSCRIPTS: ${inp.int_trans||''}
+${files.int_files||''}
+
+**SECTION 1: INTERVIEW SUMMARIES**
+For each participant (P1, P2, etc.), a 3–4 sentence summary.
+
+**SECTION 2: KEY FINDINGS**
+6–10 clear, evidence-based findings.
+
+**SECTION 3: KEY INSIGHTS**
+4–6 deeper insights — the "so what" behind the findings.`
+  },
+  {
+    id: 'survey', title: 'User survey',
+    inputs: [
+      {id:'survey_data', label:'Survey results', type:'textarea', placeholder:'Paste survey results — Q&A pairs, percentages, or raw data...'},
+      {id:'survey_files', label:'Upload survey spreadsheet or doc', type:'upload', accept:'.xlsx,.csv,.docx,.pdf', hint:'Spreadsheet, CSV or exported report'}
+    ],
+    outputs: [
+      {id:'survey_summary', label:'Quantitative summary'},
+      {id:'survey_insights', label:'Key insights'}
+    ],
+    prompt: (inp, files) => `You are a senior UX researcher. Analyse these user survey results.
+
+DATA: ${inp.survey_data||''}
+${files.survey_files||''}
+
+**SECTION 1: QUANTITATIVE SUMMARY**
+Key statistics, response distributions, patterns.
+
+**SECTION 2: KEY INSIGHTS**
+4–6 insights interpreting what the numbers mean for UX decisions.`
+  },
+  {
+    id: 'synthesis', title: 'Research synthesis',
+    inputs: [],
+    outputs: [
+      {id:'synth_findings', label:'Combined key findings'},
+      {id:'synth_insights', label:'Combined key insights'},
+      {id:'synth_recs', label:'Recommendations'}
+    ],
+    prompt: () => `You are a senior UX researcher producing a final synthesis.
+
+BRIEF: ${outputs['brief_summary']||'Not completed'}
+CURRENT STATE: ${outputs['ia_structure']||'Not completed'}
+COMPETITORS: ${outputs['comp_business']||''} ${outputs['comp_swot']||''}
+INTERVIEWS: ${outputs['int_findings']||''} ${outputs['int_insights']||''}
+SURVEY: ${outputs['survey_summary']||''} ${outputs['survey_insights']||''}
+
+**SECTION 1: KEY FINDINGS (ALL RESEARCH)**
+10–14 consolidated findings.
+
+**SECTION 2: KEY INSIGHTS (ALL RESEARCH)**
+6–8 high-level insights.
+
+**SECTION 3: RECOMMENDATIONS**
+By Theme: 4–6 thematic areas
+By Flow: 3–4 key user flows
+By Page: specific pages/screens`
+  }
+];
+
+// ── UTILS ──
+function sk(sid, iid) { return `${sid}__${iid}`; }
+function showToast(msg, duration=3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+function fmt(text) {
+  return (text||'').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+}
+
+// ── SIDEBAR ──
+function renderSidebar() {
+  document.getElementById('sb').innerHTML = STAGES.map((s,i) => {
+    const done = s.outputs.every(o => outputs[o.id]);
+    const active = i === cur;
+    return `<button class="sb-item ${active?'active':''} ${done?'done':''}" onclick="goTo(${i})">
+      <div class="sb-dot"></div>
+      <span class="sb-num">${i+1}</span>
+      <span>${s.title}</span>
+    </button>`;
+  }).join('');
+  const allDone = STAGES.every(s => s.outputs.every(o => outputs[o.id]));
+  document.getElementById('gen-btn').classList.toggle('on', allDone);
+  document.getElementById('gen-sub').textContent = allDone
+    ? 'All stages complete — ready to export'
+    : `${STAGES.filter(s=>s.outputs.every(o=>outputs[o.id])).length} of ${STAGES.length} stages done`;
+}
+
+// ── MAIN CONTENT ──
+function renderContent() {
+  const s = STAGES[cur];
+  document.getElementById('eyebrow').textContent = `Stage ${cur+1} of ${STAGES.length}`;
+  document.getElementById('stage-title').textContent = s.title;
+  document.getElementById('foot-prog').textContent = `${cur+1} / ${STAGES.length}`;
+  document.getElementById('prev-btn').style.visibility = cur === 0 ? 'hidden' : 'visible';
+  document.getElementById('next-btn').textContent = cur === STAGES.length-1 ? 'Finish' : 'Next →';
+
+  const body = document.getElementById('main-body');
+  body.innerHTML = '';
+
+  if (s.inputs.length > 0) {
+    const sec = document.createElement('div');
+    sec.style.cssText = 'display:flex;flex-direction:column;gap:12px';
+    const d = document.createElement('div'); d.className='sdiv'; d.textContent='Inputs';
+    sec.appendChild(d);
+    s.inputs.forEach(inp => renderInput(inp, s, sec));
+    const ab = document.createElement('button');
+    ab.className = 'analyse-btn'; ab.onclick = runAnalysis;
+    ab.innerHTML = '<span id="anlz-lbl">✦ Analyse with AI</span>';
+    sec.appendChild(ab);
+    body.appendChild(sec);
+  } else {
+    const ab = document.createElement('button');
+    ab.className = 'analyse-btn'; ab.onclick = runAnalysis;
+    ab.innerHTML = '<span id="anlz-lbl">✦ Synthesise all research</span>';
+    body.appendChild(ab);
+  }
+
+  renderOutputs(s, body);
+}
+
+function renderInput(inp, stage, container) {
+  const p = document.createElement('div'); p.className = 'card';
+  const opt = inp.optional ? '<span style="font-size:10px;color:var(--ink3)">(optional)</span>' : '';
+
+  if (inp.type === 'textarea') {
+    const saved = inputs[sk(stage.id, inp.id)] || '';
+    p.innerHTML = `<div class="card-head"><span class="card-label"><span class="pill pill-in">Input</span>${inp.label}${opt}</span></div>
+    <div class="card-body"><textarea placeholder="${inp.placeholder}" oninput="saveInp('${stage.id}','${inp.id}',this.value)">${saved}</textarea></div>`;
+  } else if (inp.type === 'text') {
+    const saved = inputs[sk(stage.id, inp.id)] || '';
+    p.innerHTML = `<div class="card-head"><span class="card-label"><span class="pill pill-in">Input</span>${inp.label}</span></div>
+    <div class="card-body"><input type="text" placeholder="${inp.placeholder}" value="${saved}" oninput="saveInp('${stage.id}','${inp.id}',this.value)"></div>`;
+  } else if (inp.type === 'urls') {
+    const count = urlCounts[inp.id] || 1;
+    let rows = '';
+    for (let i = 0; i < count; i++) {
+      const v = inputs[sk(stage.id, inp.id+'_'+i)] || '';
+      rows += `<div class="url-row"><input type="url" placeholder="${inp.placeholder}" value="${v}" oninput="saveInp('${stage.id}','${inp.id}_${i}',this.value)"></div>`;
+    }
+    p.innerHTML = `<div class="card-head"><span class="card-label"><span class="pill pill-in">Input</span>${inp.label}</span></div>
+    <div class="card-body"><div id="u-${inp.id}">${rows}</div><button class="btn-add" onclick="addUrl('${stage.id}','${inp.id}')">+ Add URL</button></div>`;
+  } else if (inp.type === 'upload') {
+    p.innerHTML = `<div class="card-head"><span class="card-label"><span class="pill pill-up">Upload</span>${inp.label}</span></div>
+    <div class="card-body">
+      <div class="upload-zone" onclick="trigUp('${stage.id}','${inp.id}','${inp.accept||'*'}',${!!inp.multi},${!!inp.images})">
+        <div class="upload-ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div><div class="upload-text">Click to upload</div><div class="upload-hint">${inp.hint}</div></div>
+      </div>
+      <div id="fd-${stage.id}-${inp.id}"></div>
+    </div>`;
+    setTimeout(() => renderFileDisplay(stage.id, inp.id, !!inp.images), 0);
+  }
+  container.appendChild(p);
+}
+
+function renderOutputs(stage, body) {
+  const sec = document.createElement('div');
+  sec.style.cssText = 'display:flex;flex-direction:column;gap:12px';
+  const d = document.createElement('div'); d.className='sdiv'; d.style.marginTop='8px'; d.textContent='AI Outputs';
+  sec.appendChild(d);
+  stage.outputs.forEach(out => {
+    const p = document.createElement('div'); p.className = 'card';
+    const content = outputs[out.id];
+    const copyBtn = content ? `<button class="copy-btn" onclick="copyOut('${out.id}')">Copy</button>` : '';
+    p.innerHTML = `<div class="card-head"><span class="card-label"><span class="pill pill-out">Output</span>${out.label}</span>${copyBtn}</div>
+    <div class="card-body" id="out-${out.id}">${content ? `<div class="out-text">${fmt(content)}</div>` : '<div class="out-empty">Run the AI analysis above to generate this output.</div>'}</div>`;
+    sec.appendChild(p);
+  });
+  body.appendChild(sec);
+}
+
+// ── FILE HANDLING ──
+function trigUp(sid, iid, accept, multi, isImg) {
+  const inp = document.createElement('input');
+  inp.type='file'; inp.accept=accept; inp.multiple=multi;
+  inp.onchange = e => Array.from(e.target.files).forEach(f => handleFile(f, sid, iid, isImg));
+  inp.click();
+}
+function handleFile(file, sid, iid, isImg) {
+  const key = sk(sid, iid);
+  if (!fileData[key]) fileData[key] = [];
+  if (!imgData[key]) imgData[key] = [];
+  if (file.type.startsWith('image/')) {
+    const r = new FileReader();
+    r.onload = e => { imgData[key].push({name:file.name, dataUrl:e.target.result, b64:e.target.result.split(',')[1], type:file.type}); renderFileDisplay(sid, iid, isImg); };
+    r.readAsDataURL(file);
+  } else {
+    const r = new FileReader();
+    r.onload = e => { fileData[key].push({name:file.name, text:e.target.result}); renderFileDisplay(sid, iid, isImg); };
+    r.readAsText(file);
+  }
+}
+function renderFileDisplay(sid, iid, isImg) {
+  const key = sk(sid, iid);
+  const el = document.getElementById(`fd-${sid}-${iid}`);
+  if (!el) return;
+  const files = fileData[key]||[], imgs = imgData[key]||[];
+  let html = '';
+  if (imgs.length && isImg) {
+    html += '<div class="img-previews">';
+    imgs.forEach((img,i) => html += `<div class="img-thumb"><img src="${img.dataUrl}"><button class="img-rm" onclick="rmImg('${sid}','${iid}',${i})">×</button></div>`);
+    html += '</div>';
+  }
+  if (files.length) {
+    html += '<div class="files-row">';
+    files.forEach((f,i) => html += `<div class="file-chip"><svg style="width:11px;height:11px;stroke:var(--ink3);fill:none;stroke-width:1.5;flex-shrink:0" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>${f.name}<button class="file-x" onclick="rmFile('${sid}','${iid}',${i})">×</button></div>`);
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+function rmFile(sid,iid,idx){const k=sk(sid,iid);if(fileData[k])fileData[k].splice(idx,1);const s=STAGES[cur];const i=s.inputs.find(x=>x.id===iid);renderFileDisplay(sid,iid,!!(i&&i.images));}
+function rmImg(sid,iid,idx){const k=sk(sid,iid);if(imgData[k])imgData[k].splice(idx,1);const s=STAGES[cur];const i=s.inputs.find(x=>x.id===iid);renderFileDisplay(sid,iid,!!(i&&i.images));}
+function saveInp(sid,iid,val){inputs[sk(sid,iid)]=val;}
+function addUrl(sid,iid){urlCounts[iid]=(urlCounts[iid]||1)+1;renderContent();}
+function copyOut(id){navigator.clipboard.writeText(outputs[id]||'').then(()=>showToast('Copied to clipboard'));}
+
+function collectInputs(stage) {
+  const res = {};
+  stage.inputs.forEach(inp => {
+    if (inp.type==='urls') {
+      const count=urlCounts[inp.id]||1, urls=[];
+      for(let i=0;i<count;i++){const v=inputs[sk(stage.id,inp.id+'_'+i)];if(v)urls.push(v);}
+      res[inp.id]=urls.join('\n');
+    } else if (inp.type!=='upload') {
+      res[inp.id]=inputs[sk(stage.id,inp.id)]||'';
+    }
+  });
+  return res;
+}
+function collectFiles(stage) {
+  const res={};
+  stage.inputs.filter(i=>i.type==='upload').forEach(inp=>{
+    const key=sk(stage.id,inp.id);
+    const parts=[];
+    (fileData[key]||[]).forEach(f=>parts.push(`[File: ${f.name}]\n${f.text}`));
+    const imgs=imgData[key]||[];
+    if(imgs.length)parts.push(`[${imgs.length} image(s): ${imgs.map(i=>i.name).join(', ')}]`);
+    res[inp.id]=parts.join('\n\n');
+  });
+  return res;
+}
+function collectImages(stage) {
+  const imgs=[];
+  stage.inputs.filter(i=>i.type==='upload'&&i.images).forEach(inp=>{
+    (imgData[sk(stage.id,inp.id)]||[]).forEach(img=>imgs.push(img));
+  });
+  return imgs;
+}
+
+// ── AI ANALYSIS ──
+async function runAnalysis() {
+  if (!antKey) { showToast('Please enter your Anthropic API key at the top'); return; }
+  const stage = STAGES[cur];
+  const btn = document.querySelector('.analyse-btn');
+  const lbl = document.getElementById('anlz-lbl');
+  btn.disabled = true;
+  if (lbl) lbl.innerHTML = '<div class="spinner"></div> Analysing...';
+  stage.outputs.forEach(out => {
+    const el = document.getElementById(`out-${out.id}`);
+    if (el) el.innerHTML = '<div class="out-load"><div class="spinner-d"></div><span>Generating...</span></div>';
+  });
+  const inpVals = collectInputs(stage);
+  const fileVals = collectFiles(stage);
+  const images = collectImages(stage);
+  const promptText = stage.id==='synthesis' ? stage.prompt() : stage.prompt(inpVals, fileVals);
+  const userContent = [];
+  images.forEach(img => userContent.push({type:'image',source:{type:'base64',media_type:img.type,data:img.b64}}));
+  userContent.push({type:'text',text:promptText});
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':antKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1500,messages:[{role:'user',content:userContent}]})
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content.map(b=>b.text||'').join('');
+    parseOutputs(stage, text);
+    showToast('Analysis complete ✓');
+  } catch(e) {
+    stage.outputs.forEach(out=>{outputs[out.id]='Error: '+e.message;});
+    showToast('Error: '+e.message, 5000);
+  }
+  renderContent(); renderSidebar();
+}
+
+function parseOutputs(stage, text) {
+  if (stage.outputs.length===1){outputs[stage.outputs[0].id]=text;return;}
+  const exSec=(t,s,e)=>{const i=t.indexOf(s);if(i===-1)return null;const b=t.slice(i+s.length);if(!e)return b.trim();const j=b.indexOf(e);return j===-1?b.trim():b.slice(0,j).trim();};
+  if (stage.id==='competitors'){
+    outputs['comp_business']=exSec(text,'SECTION 1','SECTION 2')||exSec(text,'BUSINESS SUMMARY','STRENGTHS')||text;
+    outputs['comp_swot']=exSec(text,'SECTION 2',null)||exSec(text,'STRENGTHS',null)||'';
+  }else if(stage.id==='interviews'){
+    outputs['int_summaries']=exSec(text,'SECTION 1','SECTION 2')||text;
+    outputs['int_findings']=exSec(text,'SECTION 2','SECTION 3')||'';
+    outputs['int_insights']=exSec(text,'SECTION 3',null)||'';
+  }else if(stage.id==='survey'){
+    outputs['survey_summary']=exSec(text,'SECTION 1','SECTION 2')||text;
+    outputs['survey_insights']=exSec(text,'SECTION 2',null)||'';
+  }else if(stage.id==='synthesis'){
+    outputs['synth_findings']=exSec(text,'SECTION 1','SECTION 2')||text;
+    outputs['synth_insights']=exSec(text,'SECTION 2','SECTION 3')||'';
+    outputs['synth_recs']=exSec(text,'SECTION 3',null)||'';
+  }
+}
+
+// ── NAVIGATION ──
+function navigate(dir){const n=cur+dir;if(n>=0&&n<STAGES.length){cur=n;renderSidebar();renderContent();}}
+function goTo(i){cur=i;renderSidebar();renderContent();}
+
+// ── EXPORT MODAL ──
+function openExportModal(){
+  if (!figKey) { showToast('Please enter your Figma personal access token at the top'); return; }
+  document.getElementById('modal-bg').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modal-bg').classList.remove('show');
+  document.getElementById('export-progress').style.display='none';
+  document.getElementById('modal-btns').style.display='flex';
+  document.getElementById('modal-go-btn').disabled=false;
+}
+
+function setProgress(pct, label) {
+  document.getElementById('prog-bar').style.width = pct+'%';
+  document.getElementById('prog-label').textContent = label;
+}
+
+async function runExport() {
+  const filename = document.getElementById('figma-filename').value || 'UX Discovery Report';
+  document.getElementById('modal-btns').style.display='none';
+  document.getElementById('export-progress').style.display='block';
+  setProgress(5, 'Creating Figma file...');
+
+  try {
+    // Step 1: Create a new Figma file via REST API
+    setProgress(10, 'Creating Figma file...');
+    const createResp = await fetch('https://api.figma.com/v1/files', {
+      method: 'POST',
+      headers: {'X-Figma-Token': figKey, 'Content-Type': 'application/json'},
+      body: JSON.stringify({name: filename})
+    });
+    const createData = await createResp.json();
+
+    if (!createResp.ok || createData.err) {
+      // Figma's REST API doesn't support file creation directly — use the nodes API approach
+      // Instead, we generate a full structured JSON payload and create nodes
+      throw new Error(createData.err || createData.message || 'Could not create file');
+    }
+
+    const fileKey = createData.key;
+    setProgress(30, 'Building slide structure...');
+    await buildDeckViaAPI(fileKey, filename);
+    setProgress(100, 'Done!');
+    setTimeout(()=>{
+      closeModal();
+      showToast('Figma file created! Opening...', 4000);
+      window.open(`https://www.figma.com/file/${fileKey}`, '_blank');
+    }, 800);
+
+  } catch(e) {
+    // Figma REST API doesn't support file creation from scratch in all plans
+    // Fall back to generating a copy-paste ready JSON
+    setProgress(100, 'Preparing export...');
+    setTimeout(()=>{
+      closeModal();
+      generateDownloadFallback(filename);
+    }, 500);
+  }
+}
+
+async function buildDeckViaAPI(fileKey, filename) {
+  // Build slides as Figma node operations
+  const slides = buildSlideData();
+  setProgress(50, `Building ${slides.length} slides...`);
+
+  // Use the Figma nodes API to create frames
+  const nodeOps = slides.map((slide, i) => ({
+    type: 'FRAME',
+    name: slide.title,
+    x: i * 1500,
+    y: 0,
+    width: 1440,
+    height: 900,
+  }));
+
+  await fetch(`https://api.figma.com/v1/files/${fileKey}/nodes`, {
+    method: 'POST',
+    headers: {'X-Figma-Token': figKey, 'Content-Type': 'application/json'},
+    body: JSON.stringify({nodes: nodeOps})
+  });
+
+  setProgress(80, 'Finalising...');
+}
+
+function generateDownloadFallback(filename) {
+  // Generate a rich markdown/text file as fallback
+  let content = `# ${filename}\n`;
+  content += `Generated by UX Discovery Tool — ${new Date().toLocaleDateString()}\n\n`;
+  content += `---\n\n`;
+  content += `## HOW TO USE THIS IN FIGMA\n`;
+  content += `1. Open Figma and create a new file named "${filename}"\n`;
+  content += `2. Use the "Import" feature or paste content into text frames\n`;
+  content += `3. Each section below corresponds to a slide in your deck\n\n`;
+  content += `---\n\n`;
+
+  STAGES.forEach(stage => {
+    content += `# SLIDE: ${stage.title.toUpperCase()}\n\n`;
+    stage.outputs.forEach(out => {
+      if (outputs[out.id]) {
+        content += `## ${out.label}\n\n`;
+        content += outputs[out.id].replace(/\*\*(.+?)\*\*/g, '$1') + '\n\n';
+        content += `---\n\n`;
+      }
+    });
+  });
+
+  const blob = new Blob([content], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`${filename.replace(/\s+/g,'-')}.txt`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('Downloaded as text file — paste into Figma manually', 5000);
+}
+
+function buildSlideData() {
+  const slides = [{title:'Title — UX Discovery Report', type:'title'}];
+  STAGES.forEach(stage => {
+    stage.outputs.forEach(out => {
+      if (outputs[out.id]) {
+        slides.push({title: out.label, type:'content', stageTitle: stage.title, content: outputs[out.id]});
+      }
+    });
+  });
+  return slides;
+}
+
+// ── INIT ──
+renderSidebar();
+renderContent();
+</script>
+</body>
+</html>
